@@ -1,0 +1,387 @@
+
+import javax.swing.*;
+import java.awt.*;
+import java.util.Scanner;
+
+public class SignalEncodingGraph extends JPanel {
+
+    enum EncodingType {
+        UNIPOLAR_NRZ,
+        NRZ_L,
+        NRZ_I,
+        BIPOLAR_AMI,
+        MANCHESTER,
+        DIFF_MANCHESTER
+    }
+
+    private final String data;
+    private final EncodingType type;
+
+    public SignalEncodingGraph(String data, EncodingType type) {
+        this.data = data;
+        this.type = type;
+        setPreferredSize(new Dimension(900, 350));
+        setBackground(Color.WHITE);
+    }
+
+    @Override
+    protected void paintComponent(Graphics g) {
+        super.paintComponent(g);
+
+        Graphics2D g2d = (Graphics2D) g;
+
+        g2d.setRenderingHint(
+                RenderingHints.KEY_ANTIALIASING,
+                RenderingHints.VALUE_ANTIALIAS_ON
+        );
+
+        int width = getWidth();
+        int height = getHeight();
+
+        g2d.setColor(Color.LIGHT_GRAY);
+        g2d.drawLine(20, height / 2, width - 20, height / 2);
+
+        drawWaveform(g2d, width, height);
+
+        g2d.setColor(Color.BLACK);
+        g2d.setFont(new Font("Arial", Font.BOLD, 18));
+        g2d.drawString(getTitle() + " for " + data, 20, 30);
+    }
+
+    private String getTitle() {
+        switch (type) {
+            case UNIPOLAR_NRZ:
+                return "Unipolar NRZ";
+            case NRZ_L:
+                return "Polar NRZ-L";
+            case NRZ_I:
+                return "NRZ Inverted";
+            case BIPOLAR_AMI:
+                return "Bipolar AMI";
+            case MANCHESTER:
+                return "Manchester";
+            case DIFF_MANCHESTER:
+                return "Differential Manchester";
+            default:
+                return "";
+        }
+    }
+
+    private Color getColor() {
+        switch (type) {
+            case UNIPOLAR_NRZ:
+                return Color.BLUE;
+            case NRZ_L:
+                return Color.RED;
+            case NRZ_I:
+                return Color.MAGENTA;
+            case BIPOLAR_AMI:
+                return Color.ORANGE.darker();
+            case MANCHESTER:
+                return Color.GREEN.darker();
+            case DIFF_MANCHESTER:
+                return Color.CYAN.darker();
+            default:
+                return Color.BLACK;
+        }
+    }
+
+    private double[] computeLevels() {
+        int n = data.length();
+        double[] level = new double[2 * n];
+
+        switch (type) {
+
+            case UNIPOLAR_NRZ: {
+                for (int i = 0; i < n; i++) {
+                    double v = (data.charAt(i) == '1') ? 1 : 0;
+                    level[2 * i] = v;
+                    level[2 * i + 1] = v;
+                }
+                break;
+            }
+
+            case NRZ_L: {
+                for (int i = 0; i < n; i++) {
+                    double v = (data.charAt(i) == '1') ? 1 : -1;
+                    level[2 * i] = v;
+                    level[2 * i + 1] = v;
+                }
+                break;
+            }
+
+            case NRZ_I: {
+                int current = -1;
+
+                for (int i = 0; i < n; i++) {
+                    if (data.charAt(i) == '1') {
+                        current = -current;
+                    }
+
+                    level[2 * i] = current;
+                    level[2 * i + 1] = current;
+                }
+                break;
+            }
+
+            case BIPOLAR_AMI: {
+                int current = -1;
+
+                for (int i = 0; i < n; i++) {
+                    if (data.charAt(i) == '1') {
+                        current = -current;
+                        level[2 * i] = current;
+                        level[2 * i + 1] = current;
+                    } else {
+                        level[2 * i] = 0;
+                        level[2 * i + 1] = 0;
+                    }
+                }
+                break;
+            }
+
+            case MANCHESTER: {
+                for (int i = 0; i < n; i++) {
+                    if (data.charAt(i) == '1') {
+                        level[2 * i] = -1;
+                        level[2 * i + 1] = 1;
+                    } else {
+                        level[2 * i] = 1;
+                        level[2 * i + 1] = -1;
+                    }
+                }
+                break;
+            }
+
+            case DIFF_MANCHESTER: {
+                double prevEnd = -1;
+
+                for (int i = 0; i < n; i++) {
+                    double startLevel;
+
+                    if (data.charAt(i) == '1') {
+                        startLevel = -prevEnd;
+                    } else {
+                        startLevel = prevEnd;
+                    }
+
+                    double midLevel = -startLevel;
+
+                    level[2 * i] = startLevel;
+                    level[2 * i + 1] = midLevel;
+
+                    prevEnd = midLevel;
+                }
+                break;
+            }
+        }
+
+        return level;
+    }
+
+    private void drawWaveform(Graphics2D g, int width, int height) {
+        int n = data.length();
+        double[] level = computeLevels();
+
+        int leftMargin = 40;
+        int rightMargin = 40;
+        int usableWidth = width - leftMargin - rightMargin;
+
+        int centerY = height / 2;
+        int amplitude = 80;
+
+        int segments = 2 * n;
+
+        g.setColor(getColor());
+        g.setStroke(new BasicStroke(3));
+
+        for (int i = 0; i < segments; i++) {
+            int x1 = leftMargin + (i * usableWidth) / segments;
+            int x2 = leftMargin + ((i + 1) * usableWidth) / segments;
+
+            int y = centerY - (int) (level[i] * amplitude);
+
+            if (i > 0) {
+                int prevY = centerY -
+                        (int) (level[i - 1] * amplitude);
+
+                if (prevY != y) {
+                    g.drawLine(x1, prevY, x1, y);
+                }
+            }
+
+            g.drawLine(x1, y, x2, y);
+        }
+
+        g.setStroke(new BasicStroke(1));
+        g.setColor(Color.GRAY);
+
+        for (int i = 0; i <= n; i++) {
+            int x = leftMargin + (i * usableWidth) / n;
+
+            g.drawLine(
+                    x,
+                    centerY - amplitude - 20,
+                    x,
+                    centerY + amplitude + 20
+            );
+        }
+
+        g.setColor(Color.BLACK);
+        g.setFont(new Font("Arial", Font.BOLD, 16));
+
+        for (int i = 0; i < n; i++) {
+            int x = leftMargin +
+                    (i * usableWidth) / n +
+                    usableWidth / n / 2 - 5;
+
+            g.drawString(
+                    String.valueOf(data.charAt(i)),
+                    x,
+                    centerY + amplitude + 40
+            );
+        }
+
+        g.drawString("+V", 5, centerY - amplitude + 5);
+        g.drawString("0", 10, centerY + 5);
+        g.drawString("-V", 5, centerY + amplitude + 5);
+    }
+
+    private static boolean isValidBinary(String s) {
+        if (s == null || s.isEmpty()) {
+            return false;
+        }
+
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+
+            if (c != '0' && c != '1') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static void showGraph(String data, EncodingType type) {
+        JFrame frame = new JFrame(type.name());
+        frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        frame.add(new SignalEncodingGraph(data, type));
+        frame.pack();
+        frame.setLocationRelativeTo(null);
+        frame.setVisible(true);
+    }
+
+    private static void showAllGraphs(String data) {
+        EncodingType[] types = {
+                EncodingType.UNIPOLAR_NRZ,
+                EncodingType.NRZ_L,
+                EncodingType.NRZ_I,
+                EncodingType.BIPOLAR_AMI,
+                EncodingType.MANCHESTER,
+                EncodingType.DIFF_MANCHESTER
+        };
+
+        int x = 50;
+        int y = 50;
+        int offset = 35;
+
+        for (EncodingType type : types) {
+            JFrame frame = new JFrame(type.name());
+            frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+            frame.add(new SignalEncodingGraph(data, type));
+            frame.pack();
+            frame.setLocation(x, y);
+            frame.setVisible(true);
+
+            x += offset;
+            y += offset;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        String data = "";
+
+        while (true) {
+            System.out.println();
+            System.out.println("===== Line Encoding Graph Menu =====");
+            System.out.println("Current binary data: " +
+                    (data.isEmpty() ? "(not set)" : data));
+
+            System.out.println("1. Enter/Change binary data");
+            System.out.println("2. Show Unipolar NRZ");
+            System.out.println("3. Show Polar NRZ-L");
+            System.out.println("4. Show NRZ Inverted");
+            System.out.println("5. Show Bipolar AMI");
+            System.out.println("6. Show Manchester");
+            System.out.println("7. Show Differential Manchester");
+            System.out.println("8. Show All Encodings");
+            System.out.println("0. Exit");
+
+            System.out.print("Enter your choice: ");
+
+            String choiceStr = scanner.nextLine().trim();
+            int choice;
+
+            try {
+                choice = Integer.parseInt(choiceStr);
+            } catch (NumberFormatException e) {
+                System.out.println("Invalid input. Enter a number.");
+                continue;
+            }
+
+            if (choice == 0) {
+                System.out.println("Exiting program.");
+                break;
+            }
+
+            if (choice == 1) {
+                System.out.print("Enter binary data (0s and 1s): ");
+                String input = scanner.nextLine().trim();
+
+                if (isValidBinary(input)) {
+                    data = input;
+                    System.out.println("Binary data set to: " + data);
+                } else {
+                    System.out.println("Invalid binary string. Try again.");
+                }
+
+                continue;
+            }
+
+            if (data.isEmpty()) {
+                System.out.println("Please enter binary data first.");
+                continue;
+            }
+
+            switch (choice) {
+                case 2:
+                    showGraph(data, EncodingType.UNIPOLAR_NRZ);
+                    break;
+                case 3:
+                    showGraph(data, EncodingType.NRZ_L);
+                    break;
+                case 4:
+                    showGraph(data, EncodingType.NRZ_I);
+                    break;
+                case 5:
+                    showGraph(data, EncodingType.BIPOLAR_AMI);
+                    break;
+                case 6:
+                    showGraph(data, EncodingType.MANCHESTER);
+                    break;
+                case 7:
+                    showGraph(data, EncodingType.DIFF_MANCHESTER);
+                    break;
+                case 8:
+                    showAllGraphs(data);
+                    break;
+                default:
+                    System.out.println("Invalid choice. Try again.");
+            }
+        }
+
+        scanner.close();
+    }
+}

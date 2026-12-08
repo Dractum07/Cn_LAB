@@ -1,0 +1,2 @@
+Hello! This is my TCP file transfer practical.
+This file is transferred using TCP sockets.

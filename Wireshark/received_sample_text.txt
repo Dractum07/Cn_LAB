@@ -1,0 +1,6 @@
+Computer Networks Lab - Practical 13
+This is a sample text file transferred using UDP Berkeley sockets.
+
+UDP is connectionless and does not guarantee delivery or ordering.
+This program adds sequence numbers, acknowledgements and retransmission
+(stop-and-wait) so that the file arrives complete and in order.

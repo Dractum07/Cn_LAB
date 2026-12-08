@@ -1,0 +1,206 @@
+COMMANDS TO RUN EVERY PRACTICAL (Command Prompt)
+
+Every Command Prompt window must first go to this folder
+(Practical 1 uses a different folder, shown there):
+
+    cd /d "C:\Users\user\Downloads\CN LAB\Wireshark"
+
+For Wireshark: select "Adapter for loopback traffic capture", start capturing,
+then run the programs. Start the server / receiver first.
+Run one practical at a time, because some of them share a port number.
+Press Ctrl+C to stop a program that keeps waiting.
+
+
+================================================================
+PRACTICAL 1 - LINE ENCODING (Java)
+================================================================
+    cd /d "C:\Users\user\Downloads\CN LAB\Code"
+    copy "Practical 1-encoding.txt" SignalEncodingGraph.java
+    javac SignalEncodingGraph.java
+    java SignalEncodingGraph
+
+Choose 1 to enter binary data, then 2 to 8 to show the graphs.
+
+
+================================================================
+PRACTICAL 2b, 8, 9, 15 - CISCO PACKET TRACER
+================================================================
+    start "" "C:\Users\user\Downloads\CN LAB\Cisco\Practical 2b-packet switching.pkt"
+    start "" "C:\Users\user\Downloads\CN LAB\Cisco\Practical 8-single area ospfv2.pkt"
+    start "" "C:\Users\user\Downloads\CN LAB\Cisco\Practical 9- dyanmic routing rip.pkt"
+    start "" "C:\Users\user\Downloads\CN LAB\Cisco\Practical 15- subnetting ip address.pkt"
+
+
+================================================================
+PRACTICAL 3 - HAMMING CODE          filter: tcp.port == 8080
+================================================================
+Compile:
+    g++ practical_3_hamming_code_reciver.cpp -o practical_3_hamming_code_reciver.exe -lws2_32
+    g++ practical_3_hamming_code_sender.cpp -o practical_3_hamming_code_sender.exe -lws2_32
+Window 1:
+    practical_3_hamming_code_reciver.exe
+Window 2:
+    practical_3_hamming_code_sender.exe
+
+Sender input: IP 127.0.0.1, 4 bit data (example 1011), then 1 or 2.
+
+
+================================================================
+PRACTICAL 4 - CRC                   filter: udp.port == 5000
+================================================================
+Compile:
+    g++ practical_4_CRC_reciver.cpp -o practical_4_CRC_reciver.exe -lws2_32
+    g++ practical_4_CRC_sender.cpp -o practical_4_CRC_sender.exe -lws2_32
+Window 1:
+    practical_4_CRC_reciver.exe
+Window 2:
+    practical_4_CRC_sender.exe
+
+Type a message, then y or n for error. Type exit to stop the sender.
+Stop the receiver with Ctrl+C.
+
+
+================================================================
+PRACTICAL 5 - STOP AND WAIT ARQ     filter: udp.port == 8080
+================================================================
+Compile:
+    g++ Practical_5_ARQ_reciver.cpp -o Practical_5_ARQ_reciver.exe -lws2_32
+    g++ Practical_5_ARQ_sender.cpp -o Practical_5_ARQ_sender.exe -lws2_32
+Window 1:
+    Practical_5_ARQ_reciver.exe
+Window 2:
+    Practical_5_ARQ_sender.exe
+
+Enter 5 messages, one word each.
+
+
+================================================================
+PRACTICAL 6 - GO BACK N             filter: udp.port == 5000
+================================================================
+Compile:
+    g++ Practical_6_GobackN_reciver.cpp -o Practical_6_GobackN_reciver.exe -lws2_32
+    g++ Practical_6_GobackN_sender.cpp -o Practical_6_GobackN_sender.exe -lws2_32
+Window 1:
+    Practical_6_GobackN_reciver.exe
+Window 2:
+    Practical_6_GobackN_sender.exe
+
+
+================================================================
+PRACTICAL 7 - SELECTIVE REPEAT      filter: udp.port == 9000
+================================================================
+Compile:
+    g++ Practical_7_selectiverep_reciver.cpp -o Practical_7_selectiverep_reciver.exe -lws2_32
+    g++ Practical_7_selectiverep_sender.cpp -o Practical_7_selectiverep_sender.exe -lws2_32
+Window 1:
+    Practical_7_selectiverep_reciver.exe
+Window 2:
+    Practical_7_selectiverep_sender.exe
+
+
+================================================================
+PRACTICAL 10 - TCP FILE TRANSFER    filter: tcp.port == 5000
+================================================================
+Compile:
+    g++ Practical_10_server.cpp -o Practical_10_server.exe -lws2_32
+    g++ Practical_10_client.cpp -o Practical_10_client.exe -lws2_32
+Window 1:
+    Practical_10_server.exe
+Window 2:
+    Practical_10_client.exe 127.0.0.1 sample.txt
+
+
+================================================================
+PRACTICAL 11 - TCP CALCULATOR       filter: tcp.port == 8080
+================================================================
+Compile:
+    g++ Practical_11_TCP_arithmetic_server.cpp -o Practical_11_TCP_arithmetic_server.exe -lws2_32
+    g++ Practical_11_TCP_arithmetic_client.cpp -o Practical_11_TCP_arithmetic_client.exe -lws2_32
+Window 1:
+    Practical_11_TCP_arithmetic_server.exe
+Window 2:
+    Practical_11_TCP_arithmetic_client.exe
+
+
+================================================================
+PRACTICAL 12 (a) - TCP AUDIO        filter: tcp.port == 5000
+================================================================
+Compile:
+    g++ Practical_12_TCP_audio_server.cpp -o Practical_12_TCP_audio_server.exe -lws2_32
+    g++ Practical_12_TCP_audio_client.cpp -o Practical_12_TCP_audio_client.exe -lws2_32
+Window 1:
+    Practical_12_TCP_audio_server.exe
+Window 2:
+    Practical_12_TCP_audio_client.exe 127.0.0.1 sample_audio.mp3
+
+
+================================================================
+PRACTICAL 12 (b) - TCP VIDEO        filter: tcp.port == 5001
+================================================================
+Compile:
+    g++ Practical_12_TCP_video_server.cpp -o Practical_12_TCP_video_server.exe -lws2_32
+    g++ Practical_12_TCP_video_client.cpp -o Practical_12_TCP_video_client.exe -lws2_32
+Window 1:
+    Practical_12_TCP_video_server.exe
+Window 2:
+    Practical_12_TCP_video_client.exe 127.0.0.1 sample_video.mp4
+
+
+================================================================
+PRACTICAL 13 - UDP FILE TRANSFER    filter: udp.port == 6000
+================================================================
+Compile:
+    g++ Practical_13_UDP_file_receiver.cpp -o Practical_13_UDP_file_receiver.exe -lws2_32
+    g++ Practical_13_UDP_file_sender.cpp -o Practical_13_UDP_file_sender.exe -lws2_32
+Window 1:
+    Practical_13_UDP_file_receiver.exe
+Window 2 (sends script, text, audio and video):
+    Practical_13_UDP_file_sender.exe 127.0.0.1
+
+
+================================================================
+PRACTICAL 14 - PACKET FORMAT ANALYSIS (no program)
+================================================================
+    start "" Practical_14_packet_formats.pcapng
+    notepad Practical_14_packet_formats_analysis.txt
+
+
+================================================================
+PRACTICAL 17 - PACKET ANALYZER
+================================================================
+Compile:
+    g++ -std=c++11 Practical_17_packet_analyzer.cpp -o Practical_17_packet_analyzer.exe
+Run (the last number is how many TCP and UDP packets to print):
+    Practical_17_packet_analyzer.exe Practical_17_packet_analysis.pcapng 3
+
+
+================================================================
+PRACTICAL 18 - TCP MULTITHREADED CHAT   filter: tcp.port == 8000
+================================================================
+Compile:
+    g++ Practical_18_TCP_chat_server.cpp -o Practical_18_TCP_chat_server.exe -lws2_32
+    g++ Practical_18_TCP_chat_client.cpp -o Practical_18_TCP_chat_client.exe -lws2_32
+Window 1:
+    Practical_18_TCP_chat_server.exe
+Window 2:
+    Practical_18_TCP_chat_client.exe 127.0.0.1 Peer1
+Window 3:
+    Practical_18_TCP_chat_client.exe 127.0.0.1 Peer2
+
+Type messages and press Enter. Type exit to leave (clients first, then server).
+
+
+================================================================
+PRACTICAL 19 - UDP MULTITHREADED CHAT   filter: udp.port == 9500
+================================================================
+Compile:
+    g++ Practical_19_UDP_chat_server.cpp -o Practical_19_UDP_chat_server.exe -lws2_32
+    g++ Practical_19_UDP_chat_client.cpp -o Practical_19_UDP_chat_client.exe -lws2_32
+Window 1:
+    Practical_19_UDP_chat_server.exe
+Window 2:
+    Practical_19_UDP_chat_client.exe 127.0.0.1 Peer1
+Window 3:
+    Practical_19_UDP_chat_client.exe 127.0.0.1 Peer2
+
+Type messages and press Enter. Type exit to leave (clients first, then server).
